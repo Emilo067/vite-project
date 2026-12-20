@@ -4,61 +4,62 @@ import {Categories, type Product} from "./store/types.ts";
 import {data} from "./store/data.ts";
 import {Select} from "./shared/ui/select/Select.tsx";
 
+type SortCategory = typeof Categories[keyof typeof Categories]
+
 type SortPrice = 'High to low' | 'Low to high' | 'Default'
-type SortCategory = Categories.electronics | Categories.furniture | Categories.all
 
 function App() {
-    const [products, setProducts] = useState<Product[]>(data)
+    const [value, setValue] = useState<string>('')
     const [sortPrice, setSortPrice] = useState<SortPrice>('Default')
     const [category, setCategory] = useState<SortCategory>(Categories.all)
     const onChangeHandler = (event: ChangeEvent<HTMLInputElement>) => {
-        if (!event.currentTarget.value.length) {
-            setProducts(data)
-            return
-        }
-        setProducts(products.filter((product) => product.name.includes(event.currentTarget.value)))
+        setValue(event.currentTarget.value)
     }
 
     const onChangeSortCategory = (event: ChangeEvent<HTMLSelectElement>) => {
-      if(event.currentTarget.value === Categories.all) {
-        setCategory(Categories.all)
-        setProducts(data)
-      } else if (event.currentTarget.value === Categories.electronics) {
-          setCategory(Categories.electronics)
-        setProducts(data.filter(pr => pr.category === Categories.electronics))
-      } else {
-          setCategory(Categories.furniture)
-        setProducts(data.filter(pr => pr.category === Categories.furniture))
-      }
+        if (event.currentTarget.value === Categories.all) {
+            setCategory(Categories.all)
+        } else if (event.currentTarget.value === Categories.electronics) {
+            setCategory(Categories.electronics)
+        } else {
+            setCategory(Categories.furniture)
+        }
     }
 
     const onChangeSortPrice = (event: ChangeEvent<HTMLSelectElement>) => {
-      if(event.currentTarget.value === 'Default') {
-          setSortPrice('Default')
-        setProducts(data)
-      } else if (event.currentTarget.value === 'Low to high') {
-          setSortPrice('Low to high')
-        const products = [...data].sort((a, b) =>
-            a.price - b.price)
-        setProducts(products)
-      } else {
-          setSortPrice('High to low')
-        const products = [...data].sort((a, b) =>
-            b.price - a.price)
-        setProducts(products)
-      }
+        if (event.currentTarget.value === 'Default') {
+            setSortPrice('Default')
+        } else if (event.currentTarget.value === 'Low to high') {
+            setSortPrice('Low to high')
+        } else {
+            setSortPrice('High to low')
+        }
     }
 
     const onReset = () => {
         setSortPrice('Default')
         setCategory(Categories.all)
-        setProducts(data)
+        setValue('')
     }
+
+    const filteredProducts: Product[] = data
+        .filter(pr => pr.name.toLowerCase().includes(value.toLowerCase()))
+        .filter(pr => category === Categories.all || pr.category === category)
+        .sort((a, b) => {
+            if (sortPrice === 'High to low') {
+                return b.price - a.price
+            } else if (sortPrice === 'Low to high') {
+                return a.price - b.price
+            } else {
+                return 0
+            }
+        }
+    )
 
     return (
         <div>
-            <input type="text" onChange={onChangeHandler}/>
-            <div>Количество найденных товаров: {products.length}</div>
+            <input type="text" onChange={onChangeHandler} value={value}/>
+            <div>Количество найденных товаров: {filteredProducts.length}</div>
             <Select onChange={onChangeSortCategory} value={category}>
                 <option value={Categories.all}>All categories</option>
                 <option value={Categories.electronics}>Electronics</option>
@@ -71,9 +72,13 @@ function App() {
             </Select>
 
             <div>
-                {!products.length ? <span>Товары не найдены</span> : products.map((product) => (
-                    <li key={product.id}>{product.name} - ({product.category})</li>
-                ))}
+                {!filteredProducts.length ? <span>Товары не найдены</span> :
+                    <ul>
+                        {filteredProducts.map((product) => (
+                            <li key={product.id}>{product.name} - ({product.category}) - {product.price}$</li>
+                        ))}
+                    </ul>
+                }
             </div>
 
             <button onClick={onReset}>Reset filters</button>

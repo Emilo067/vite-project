@@ -1,10 +1,12 @@
 export type Category = 'Furniture' | 'Electronics'
 
-export enum Categories {
-    electronics = 'Electronics',
-    furniture = 'Furniture',
-    all = 'All categories',
-}
+export const Categories = {
+    electronics : 'Electronics',
+    furniture :'Furniture',
+    all :'All categories',
+} as const
+
+
 
 export interface Product {
     id: number;

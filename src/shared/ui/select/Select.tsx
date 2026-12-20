@@ -1,4 +1,4 @@
-import React, {type FC, type SelectHTMLAttributes} from 'react';
+import {type FC, type SelectHTMLAttributes} from 'react';
 
 type SelectProps = SelectHTMLAttributes<HTMLSelectElement>;
 
